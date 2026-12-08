@@ -1,0 +1,2532 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#07111f" />
+  <meta name="description" content="Voter List Search Pro - Professional Election Information Management & Local Search System" />
+  <title>Voter List Search Pro | Election Management System</title>
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Google Fonts: Noto Sans Bengali, Amiri (Arabic Bismillah), Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- External Libraries (Tested & Compatible Versions) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js"></script>
+
+  <style>
+    :root {
+      --bg-primary: #060e1a;
+      --bg-secondary: #0c192c;
+      --bg-card: #102138;
+      --bg-card-hover: #152b47;
+      --border-color: #1e3a5f;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --info: #3b82f6;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+      --radius: 14px;
+      --font-scale: 1;
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #f1f5f9;
+      --bg-secondary: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --border-color: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Noto Sans Bengali', 'Inter', sans-serif;
+      font-size: calc(15px * var(--font-scale));
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 99px; }
+
+    /* Top Bismillah Banner */
+    .bismillah-bar {
+      background: linear-gradient(90deg, #040b14, #0d2137, #040b14);
+      border-bottom: 1px solid var(--border-color);
+      text-align: center;
+      padding: 8px 12px;
+      font-family: 'Amiri', serif;
+      font-size: 1.35rem;
+      color: #34d399;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 10px rgba(16, 185, 129, 0.25);
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(12, 25, 44, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 16px;
+    }
+    [data-theme="light"] .app-header {
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #047857);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+      overflow: hidden;
+    }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
+
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .brand-text span {
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 600;
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .clock-widget {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 10px;
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .clock-time { font-size: 0.92rem; font-weight: 700; color: var(--accent); }
+    .clock-date { font-size: 0.7rem; color: var(--text-secondary); font-family: 'Noto Sans Bengali', sans-serif; }
+
+    /* Desktop Top Nav */
+    .desktop-nav {
+      max-width: 1280px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .nav-tab {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s;
+    }
+    .nav-tab:hover { border-color: var(--accent); color: var(--text-primary); }
+    .nav-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 16px 96px;
+    }
+
+    .view-section { display: none; animation: fadeIn 0.25s ease; }
+    .view-section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; width: 4px; height: 100%;
+      background: var(--accent);
+    }
+    .stat-label { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px; }
+    .stat-value { font-size: 1.55rem; font-weight: 700; color: var(--text-primary); font-family: 'JetBrains Mono', monospace; }
+    .stat-sub { font-size: 0.74rem; color: var(--accent); margin-top: 4px; }
+
+    /* Urgent Notice Banner */
+    .notice-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(16, 33, 56, 0.9));
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    [data-theme="light"] .notice-card {
+      background: linear-gradient(135deg, rgba(5, 150, 105, 0.1), #ffffff);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary { background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary); }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--accent); }
+    .btn-danger { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+    .btn-danger:hover:not(:disabled) { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-lg { padding: 13px 20px; font-size: 0.96rem; }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* Forms & Inputs */
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-control:focus { border-color: var(--accent); }
+
+    .search-hero-box {
+      position: relative;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-hero-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 14px 16px;
+      font-size: 1.02rem;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+    .search-hero-input:focus { border-color: var(--accent); outline: none; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--accent);
+      background: var(--accent-soft);
+      border-radius: var(--radius);
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .dropzone.dragover { background: rgba(16, 185, 129, 0.25); transform: scale(0.995); }
+
+    /* Progress Bar */
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-secondary);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      margin: 8px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .badge-success { background: var(--accent-soft); color: var(--accent); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-info { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+
+    /* Result Cards */
+    .result-item {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s;
+    }
+    .result-item:hover { border-color: var(--accent); }
+
+    .result-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.84rem;
+    }
+
+    /* Table */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td {
+      padding: 11px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+    th { color: var(--text-secondary); font-weight: 600; background: var(--bg-secondary); }
+
+    /* Bottom Mobile Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 45;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-color);
+      display: none;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+    }
+    .bottom-nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      font-family: inherit;
+      font-weight: 600;
+      padding: 5px 2px;
+      cursor: pointer;
+    }
+    .bottom-nav-btn.active { color: var(--accent); }
+
+    @media (max-width: 768px) {
+      .desktop-nav { display: none; }
+      .bottom-nav { display: grid; }
+      .clock-widget { display: none; }
+    }
+
+    /* Modals & Lock Screen */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(3, 8, 18, 0.85);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 76px;
+      right: 16px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+    }
+    .toast {
+      background: var(--bg-card);
+      border-left: 4px solid var(--accent);
+      border-top: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.2s ease;
+    }
+
+    /* Footer */
+    .app-footer {
+      text-align: center;
+      padding: 20px 16px 90px;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      margin-top: 24px;
+    }
+    .app-footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Arabic Bismillah -->
+  <div class="bismillah-bar" aria-label="Bismillahir Rahmanir Rahim">
+    بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
+  </div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" id="headerLogoBox">VL</div>
+        <div class="brand-text">
+          <h1 id="headerAppName">Voter List Search Pro</h1>
+          <span data-i18n="subtitle">নির্বাচনী তথ্য ব্যবস্থাপনা ও লোকাল সার্চ সিস্টেম</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="clock-widget">
+          <div class="clock-time" id="liveClock">00:00:00</div>
+          <div class="clock-date" id="liveDate">লোড হচ্ছে...</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="langToggleBtn" title="Switch Language">EN / বাংলা</button>
+        <button class="btn btn-secondary btn-sm" id="themeToggleBtn" title="Toggle Theme">🌓</button>
+        <button class="btn btn-secondary btn-sm" id="shareAppBtn" title="Share App">📤 <span data-i18n="share">শেয়ার</span></button>
+        <button class="btn btn-danger btn-sm" id="lockNowBtn" title="Lock Session">🔒</button>
+      </div>
+    </div>
+
+    <!-- Desktop Navigation -->
+    <nav class="desktop-nav" aria-label="Main Navigation">
+      <button class="nav-tab active" data-view="dashboard">🏠 <span data-i18n="nav_home">ড্যাশবোর্ড</span></button>
+      <button class="nav-tab" data-view="search">🔍 <span data-i18n="nav_search">ভোটার সার্চ</span></button>
+      <button class="nav-tab" data-view="upload">📤 <span data-i18n="nav_upload">PDF / ZIP আপলোড</span></button>
+      <button class="nav-tab" data-view="files">📁 <span data-i18n="nav_files">ফাইল ম্যানেজার</span></button>
+      <button class="nav-tab" data-view="areas">🗺️ <span data-i18n="nav_areas">এলাকা ব্যবস্থাপনা</span></button>
+      <button class="nav-tab" data-view="notes">📝 <span data-i18n="nav_notes">নোটস</span></button>
+      <button class="nav-tab" data-view="reports">📊 <span data-i18n="nav_reports">রিপোর্টস</span></button>
+      <button class="nav-tab" data-view="profile">🪪 <span data-i18n="nav_profile">প্রোফাইল</span></button>
+      <button class="nav-tab" data-view="settings">⚙️ <span data-i18n="nav_settings">সেটিংস</span></button>
+    </nav>
+  </header>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Main Content -->
+  <main class="main-container">
+
+    <!-- ==================== VIEW 1: HOME DASHBOARD ==================== -->
+    <section id="view-dashboard" class="view-section active">
+
+      <!-- Editable Urgent Notice -->
+      <div class="notice-card">
+        <div>
+          <div style="font-weight: 700; color: var(--accent); font-size: 0.85rem; margin-bottom: 3px;">
+            📢 <span data-i18n="urgent_notice">জরুরি নোটিশ (Authorized Duty Notice)</span>
+          </div>
+          <div id="urgentNoticeText" style="font-size: 0.92rem;">
+            এই অ্যাপের সকল তথ্য কেবল বৈধ নির্বাচনী দায়িত্ব পালনের জন্য সংরক্ষিত। কোনো ব্যক্তিগত তথ্য অনলাইনে বা অননুমোদিত মাধ্যমে শেয়ার করবেন না।
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="editNoticeQuickBtn">✏️ <span data-i18n="edit">সম্পাদনা</span></button>
+      </div>
+
+      <!-- Quick Search Card on Home -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⚡ <span data-i18n="quick_search">দ্রুত ভোটার অনুসন্ধান (বাংলা / English)</span></div>
+          <span class="badge badge-success">100% Offline IndexedDB</span>
+        </div>
+        <div class="search-hero-box">
+          <input type="text" id="homeQuickSearchInput" class="search-hero-input" placeholder="নাম, পিতার নাম, ওয়ার্ড বা ভোটকেন্দ্র লিখুন..." />
+          <button class="btn btn-primary btn-lg" id="homeQuickSearchBtn">🔍 <span data-i18n="search_btn">অনুসন্ধান</span></button>
+        </div>
+
+        <!-- Quick Action Buttons -->
+        <div class="quick-actions">
+          <button class="btn btn-primary" onclick="switchView('upload'); document.getElementById('pdfFileInput').click();">
+            📄 PDF Upload
+          </button>
+          <button class="btn btn-secondary" onclick="switchView('upload'); document.getElementById('zipFileInput').click();">
+            🗜️ ZIP Upload
+          </button>
+          <button class="btn btn-secondary" onclick="switchView('files')">
+            📁 File Manager
+          </button>
+          <button class="btn btn-secondary" onclick="switchView('areas')">
+            🗺️ Area Filter
+          </button>
+        </div>
+
+        <!-- Dynamic Custom Buttons Container (From Settings Feature #10) -->
+        <div id="customButtonsArea" class="quick-actions" style="margin-top: 10px;"></div>
+      </div>
+
+      <!-- Dashboard KPI Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="total_files">মোট আপলোডকৃত ফাইল</div>
+          <div class="stat-value" id="dashTotalFiles">0</div>
+          <div class="stat-sub">PDF & ZIP Archives</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="processed_files">সফল প্রসেসকৃত ফাইল</div>
+          <div class="stat-value" id="dashSuccessFiles">0</div>
+          <div class="stat-sub" id="dashRecordCount">0 রেকর্ড সংরক্ষিত</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="proc_status">প্রসেসিং অবস্থা</div>
+          <div class="stat-value" id="dashProcStatus" style="font-size: 1.15rem; padding-top: 6px;">প্রস্তুত (Idle)</div>
+          <div class="stat-sub" id="dashFailedCount">ব্যর্থ ফাইল: 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="local_storage">লোকাল ডেটাবেস সাইজ</div>
+          <div class="stat-value" id="dashStorageSize">0 KB</div>
+          <div class="stat-sub">No Cloud Upload</div>
+        </div>
+      </div>
+
+      <!-- Recent Activity & Important Compliance Info -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🕒 <span data-i18n="recent_activity">সাম্প্রতিক কার্যক্রম (Recent Activity)</span></div>
+            <button class="btn btn-secondary btn-sm" onclick="switchView('reports')">সব দেখুন</button>
+          </div>
+          <div id="recentActivityList">
+            <div class="empty-state">কোনো সাম্প্রতিক কার্যক্রম নেই।</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🛡️ <span data-i18n="important_notice">গুরুত্বপূর্ণ নির্দেশনা ও গোপনীয়তা</span></div>
+          </div>
+          <ul style="padding-left: 18px; color: var(--text-secondary); font-size: 0.88rem; display: grid; gap: 8px;">
+            <li>সকল PDF ও ZIP ফাইল আপনার ডিভাইসের <strong>IndexedDB</strong>-তে লোকালি প্রসেস হয়।</li>
+            <li>OCR ফলাফল শতভাগ নির্ভুল নাও হতে পারে; তাই প্রতিটি রেকর্ডে <strong>মূল পৃষ্ঠার তথ্য মিলিয়ে দেখার ও সংশোধনের</strong> সুবিধা রয়েছে।</li>
+            <li>একই নামের একাধিক ব্যক্তি থাকলে সিস্টেম সম্ভাব্য সকল মিল আলাদাভাবে দেখাবে।</li>
+            <li>JPG কার্ড এক্সপোর্টে কেবল বৈধ নির্বাচনী দায়িত্বের প্রয়োজনীয় তথ্য ও ওয়াটারমার্ক যুক্ত থাকবে।</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: UPLOAD & OCR ==================== -->
+    <section id="view-upload" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📤 PDF এবং ZIP ফাইল আপলোড ও OCR প্রসেসিং</div>
+          <span class="badge badge-info">PDF.js + JSZip + Tesseract.js</span>
+        </div>
+
+        <!-- Hidden Inputs -->
+        <input type="file" id="pdfFileInput" accept=".pdf,application/pdf" multiple hidden />
+        <input type="file" id="zipFileInput" accept=".zip,application/zip,application/x-zip-compressed" multiple hidden />
+        <input type="file" id="allSupportedInput" accept=".pdf,.zip,.csv,.txt" multiple hidden />
+
+        <div class="dropzone" id="dropZone">
+          <div style="font-size: 2.2rem; margin-bottom: 8px;">📂</div>
+          <h3 style="font-size: 1.05rem; margin-bottom: 6px;">এখানে PDF বা ZIP ফাইল Drag & Drop করুন</h3>
+          <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 14px;">
+            সমর্থিত ফরম্যাট: <strong>.PDF, .ZIP</strong> (ZIP-এর ভেতরে থাকা .PDF, .CSV ও .TXT স্বয়ংক্রিয়ভাবে শনাক্ত হবে)
+          </p>
+          <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="document.getElementById('pdfFileInput').click()">📄 একাধিক PDF নির্বাচন</button>
+            <button class="btn btn-secondary" onclick="document.getElementById('zipFileInput').click()">🗜️ ZIP আর্কাইভ নির্বাচন</button>
+          </div>
+        </div>
+
+        <!-- OCR Mode Selector -->
+        <div class="grid-3" style="margin-top: 14px;">
+          <div class="form-group">
+            <label class="form-label">প্রসেসিং মোড (Extraction Mode)</label>
+            <select id="extractionMode" class="form-control">
+              <option value="auto">Smart Auto (আগে Text Extract, না পেলে OCR)</option>
+              <option value="text">শুধুমাত্র Direct Text (দ্রুততম)</option>
+              <option value="ocr">Force OCR (স্ক্যান করা PDF-এর জন্য)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">OCR ভাষা (Tesseract Language)</label>
+            <select id="ocrLangSelect" class="form-control">
+              <option value="ben+eng">বাংলা + English (Recommended)</option>
+              <option value="ben">শুধুমাত্র বাংলা (Bengali)</option>
+              <option value="eng">শুধুমাত্র English</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">ডিফল্ট এলাকা / ভোটকেন্দ্র ট্যাগ (ঐচ্ছিক)</label>
+            <input type="text" id="uploadDefaultArea" class="form-control" placeholder="যেমন: রায়পুরা, ওয়ার্ড ০৪" />
+          </div>
+        </div>
+
+        <!-- Live Processing Queue -->
+        <div id="processingQueueCard" style="display: none; margin-top: 14px; padding: 14px; background: var(--bg-secondary); border-radius: 12px; border: 1px solid var(--border-color);">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <strong id="queueStatusTitle">প্রসেসিং চলছে...</strong>
+            <button class="btn btn-danger btn-sm" id="cancelProcessingBtn">⏹️ Cancel Processing</button>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-fill" id="queueProgressFill"></div>
+          </div>
+          <div id="queueStatusDetail" style="font-size: 0.82rem; color: var(--text-secondary);">অপেক্ষা করুন...</div>
+        </div>
+      </div>
+
+      <!-- Recent Upload Session Queue List -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 ফাইল কিউ ও স্ট্যাটাস (Upload & Processing Queue)</div>
+        </div>
+        <div id="uploadSessionList">
+          <div class="empty-state">এখনো কোনো ফাইল আপলোড করা হয়নি।</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: ADVANCED SEARCH ==================== -->
+    <section id="view-search" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🔍 উন্নত ভোটার অনুসন্ধান (Advanced Voter Search)</div>
+          <button class="btn btn-secondary btn-sm" id="resetSearchBtn">🔄 Reset</button>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label class="form-label">ভোটারের নাম (বাংলা / English)</label>
+            <input type="text" id="searchName" class="form-control" placeholder="আংশিক বা পূর্ণ নাম লিখুন..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label">পিতার নাম (Father's Name)</label>
+            <input type="text" id="searchFather" class="form-control" placeholder="পিতার নাম..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label">মাতার নাম (যদি উৎসে থাকে)</label>
+            <input type="text" id="searchMother" class="form-control" placeholder="মাতার নাম..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label">এলাকা / গ্রাম / ইউনিয়ন</label>
+            <input type="text" id="searchArea" class="form-control" placeholder="এলাকার নাম..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label">ওয়ার্ড নম্বর (০১ / 01)</label>
+            <input type="text" id="searchWard" class="form-control" placeholder="যেমন: ০৪ বা 4" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">ভোটকেন্দ্র (Polling Center)</label>
+            <input type="text" id="searchCenter" class="form-control" placeholder="ভোটকেন্দ্রের নাম..." />
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 6px;">
+          <button class="btn btn-primary" id="executeSearchBtn">🔍 অনুসন্ধান করুন</button>
+          <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; color: var(--text-secondary); cursor: pointer;">
+            <input type="checkbox" id="fuzzyMatchCheck" checked /> বানানের সামান্য পার্থক্য বিবেচনা (Fuzzy & Phonetic Matching)
+          </label>
+        </div>
+
+        <!-- Search History Chips -->
+        <div id="searchHistoryBar" style="margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;"></div>
+      </div>
+
+      <!-- Search Results Output -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📄 অনুসন্ধানের ফলাফল <span class="badge badge-success" id="searchResultCount">0 টি মিল</span></div>
+          <span style="font-size: 0.78rem; color: var(--warning);">⚠️ একই নামের একাধিক রেকর্ড থাকলে সবগুলো যাচাই করে নিশ্চিত হোন</span>
+        </div>
+        <div id="searchResultsContainer">
+          <div class="empty-state">উপরের ঘরে নাম, পিতার নাম বা এলাকা লিখে অনুসন্ধান করুন।</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: FILE MANAGER ==================== -->
+    <section id="view-files" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📁 ফাইল ম্যানেজার (Local IndexedDB Files)</div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button class="btn btn-secondary btn-sm file-filter-btn active" data-filter="all">All Files</button>
+            <button class="btn btn-secondary btn-sm file-filter-btn" data-filter="pdf">PDF</button>
+            <button class="btn btn-secondary btn-sm file-filter-btn" data-filter="zip">ZIP</button>
+            <button class="btn btn-secondary btn-sm file-filter-btn" data-filter="processed">Processed</button>
+            <button class="btn btn-secondary btn-sm file-filter-btn" data-filter="failed">Failed</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ফাইলের নাম</th>
+                <th>ধরন ও সাইজ</th>
+                <th>আপলোড ও প্রসেস তারিখ</th>
+                <th>স্ট্যাটাস ও রেকর্ড</th>
+                <th>অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody id="fileManagerTableBody">
+              <tr><td colspan="5" class="empty-state">কোনো ফাইল পাওয়া যায়নি।</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: AREA MANAGEMENT ==================== -->
+    <section id="view-areas" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🗺️ এলাকা ব্যবস্থাপনা (উৎস ফাইলের তথ্য অনুযায়ী)</div>
+          <span class="badge badge-info">Auto-Extracted Only (কোনো অনুমানকৃত তথ্য নেই)</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label class="form-label">জেলা (District)</label>
+            <select id="areaDistrict" class="form-control"><option value="">সকল জেলা</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">উপজেলা (Upazila)</label>
+            <select id="areaUpazila" class="form-control"><option value="">সকল উপজেলা</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">ইউনিয়ন / পৌরসভা</label>
+            <select id="areaUnion" class="form-control"><option value="">সকল ইউনিয়ন</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">ওয়ার্ড (Ward)</label>
+            <select id="areaWard" class="form-control"><option value="">সকল ওয়ার্ড</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">গ্রাম / মহল্লা (Village)</label>
+            <select id="areaVillage" class="form-control"><option value="">সকল গ্রাম</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">ভোটকেন্দ্র (Polling Center)</label>
+            <select id="areaCenter" class="form-control"><option value="">সকল ভোটকেন্দ্র</option></select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="applyAreaFilterBtn">🔍 নির্বাচিত এলাকার রেকর্ড দেখুন</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 এলাকাভিত্তিক ফলাফল <span class="badge badge-success" id="areaResultBadge">0</span></div>
+        </div>
+        <div id="areaResultsContainer">
+          <div class="empty-state">আপলোড করা ফাইল থেকে স্বয়ংক্রিয়ভাবে শনাক্তকৃত এলাকাগুলো এখানে ফিল্টার করা যাবে।</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: NOTES ==================== -->
+    <section id="view-notes" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📝 নির্বাচনী দায়িত্ব নোটস (Duty Notes)</div>
+        </div>
+        <div class="form-group">
+          <input type="text" id="noteTitleInput" class="form-control" placeholder="নোটের শিরোনাম (যেমন: কেন্দ্র নং ০৫ পোলিং এজেন্ট নোট)" />
+        </div>
+        <div class="form-group">
+          <textarea id="noteBodyInput" class="form-control" rows="3" placeholder="বিস্তারিত নোট লিখুন..."></textarea>
+        </div>
+        <button class="btn btn-primary" id="saveNoteBtn">💾 নোট সংরক্ষণ করুন</button>
+      </div>
+
+      <div id="notesListContainer"></div>
+    </section>
+
+    <!-- ==================== VIEW 7: REPORTS & CALCULATIONS ==================== -->
+    <section id="view-reports" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📊 ফাইল প্রসেসিং রিপোর্ট ও পরিসংখ্যান</div>
+          <span class="badge badge-warning">Privacy Safe: কোনো গণহারে ভোটার তালিকা এক্সপোর্ট নেই</span>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">মোট ফাইল</div>
+            <div class="stat-value" id="repTotalFiles">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">সফল প্রসেসিং</div>
+            <div class="stat-value" id="repSuccessFiles">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">ব্যর্থ প্রসেসিং</div>
+            <div class="stat-value" id="repFailedFiles" style="color: var(--danger);">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">মোট ডেটা সাইজ</div>
+            <div class="stat-value" id="repTotalSize">0 KB</div>
+          </div>
+        </div>
+
+        <!-- Duty Calculator Helper -->
+        <div style="background: var(--bg-secondary); padding: 14px; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 16px;">
+          <h4 style="margin-bottom: 10px; font-size: 0.95rem;">🧮 ভোটকেন্দ্র ও বুথ হিসাব ক্যালকুলেটর (Duty Calculation)</h4>
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="form-label">মোট ভোটার সংখ্যা</label>
+              <input type="number" id="calcTotalVoters" class="form-control" placeholder="যেমন: 3200" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">কক্ষ / বুথ সংখ্যা</label>
+              <input type="number" id="calcBooths" class="form-control" placeholder="যেমন: 8" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">গড় ভোটার / প্রতি বুথ</label>
+              <input type="text" id="calcResultDisplay" class="form-control" readonly value="0 জন / বুথ" />
+            </div>
+          </div>
+        </div>
+
+        <h4 style="margin-bottom: 8px; font-size: 0.95rem;">📅 দৈনিক ও সাম্প্রতিক কার্যক্রমের লগ</h4>
+        <div id="reportActivityLog"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 8: PROFILE ==================== -->
+    <section id="view-profile" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🪪 দায়িত্বপ্রাপ্ত কর্মকর্তার প্রোফাইল (Authorized Duty Profile)</div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">কর্মকর্তা / ব্যবহারকারীর নাম</label>
+            <input type="text" id="profName" class="form-control" placeholder="আপনার নাম লিখুন" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">পদবি / দায়িত্ব (Designation)</label>
+            <input type="text" id="profRole" class="form-control" placeholder="যেমন: প্রিজাইডিং অফিসার / পোলিং এজেন্ট / সমন্বয়ক" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">দায়িত্বপ্রাপ্ত এলাকা / আসন</label>
+            <input type="text" id="profArea" class="form-control" placeholder="যেমন: নরসিংদী-৫ (রায়পুরা)" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">যোগাযোগ নম্বর (ঐচ্ছিক)</label>
+            <input type="text" id="profPhone" class="form-control" placeholder="01XXXXXXXXX" />
+          </div>
+        </div>
+        <button class="btn btn-primary" id="saveProfileBtn">💾 প্রোফাইল সংরক্ষণ করুন</button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 9: SETTINGS ==================== -->
+    <section id="view-settings" class="view-section">
+      <div class="grid-2">
+        <!-- Branding & Appearance -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🎨 ব্র্যান্ডিং ও থিম সেটিংস</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">অ্যাপের নাম (App Name)</label>
+            <input type="text" id="setAppName" class="form-control" value="Voter List Search Pro" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">কাস্টম লোগো আপলোড (Logo Change)</label>
+            <input type="file" id="setLogoInput" accept="image/*" class="form-control" />
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">ভাষা (Language)</label>
+              <select id="setLang" class="form-control">
+                <option value="bn">বাংলা (Bengali)</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">ফন্ট সাইজ (Font Scale)</label>
+              <select id="setFontSize" class="form-control">
+                <option value="0.92">ছোট (Small)</option>
+                <option value="1" selected>স্বাভাবিক (Default)</option>
+                <option value="1.1">বড় (Large)</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="saveBrandingBtn">✅ সেটিংস সংরক্ষণ</button>
+        </div>
+
+        <!-- Security & PIN -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔐 নিরাপত্তা ও PIN লক (Security)</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">নতুন ৪-৬ ডিজিটের App PIN সেট করুন (খালি রাখলে লক বন্ধ)</label>
+            <input type="password" id="setPinInput" maxlength="6" class="form-control" placeholder="যেমন: 1234" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">অটো সেশন লক (Auto Session Lock)</label>
+            <select id="setAutoLockMinutes" class="form-control">
+              <option value="0">বন্ধ (Disabled)</option>
+              <option value="5">৫ মিনিট নিষ্ক্রিয় থাকলে</option>
+              <option value="15" selected>১৫ মিনিট নিষ্ক্রিয় থাকলে</option>
+              <option value="30">৩০ মিনিট নিষ্ক্রিয় থাকলে</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="saveSecurityBtn">🔒 সিকিউরিটি আপডেট</button>
+        </div>
+      </div>
+
+      <!-- Custom Button & Notice Management (Feature #10 & #7) -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">➕ ড্যাশবোর্ডে নতুন বাটন যুক্ত করুন (Custom Button Creator)</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">বাটনের নাম (Label)</label>
+            <input type="text" id="customBtnLabel" class="form-control" placeholder="যেমন: নির্বাচন কমিশন ওয়েবসাইট / কল সেন্টার" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">অ্যাকশন লিংক বা ভিউ (URL অথবা view:search / view:notes)</label>
+            <input type="text" id="customBtnAction" class="form-control" placeholder="https://... অথবা view:notes" />
+          </div>
+          <button class="btn btn-primary" id="addCustomBtn">➕ বাটন যুক্ত করুন</button>
+          <div id="customButtonsManageList" style="margin-top: 10px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📢 জরুরি নোটিশ ব্যবস্থাপনা (Notice Management)</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">হোম পেজের জরুরি নোটিশ টেক্সট</label>
+            <textarea id="setNoticeText" class="form-control" rows="3"></textarea>
+          </div>
+          <button class="btn btn-primary" id="saveNoticeBtn">📢 নোটিশ আপডেট করুন</button>
+        </div>
+      </div>
+
+      <!-- Backup, Restore & Data Management -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💾 লোকাল ব্যাকআপ, রিস্টোর ও ডেটা ম্যানেজমেন্ট</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ব্যাকআপ এনক্রিপশন পাসওয়ার্ড (ঐচ্ছিক - দিলে ব্যাকআপ ফাইল এনক্রিপ্ট হবে)</label>
+          <input type="password" id="backupPasswordInput" class="form-control" placeholder="এনক্রিপ্টেড ব্যাকআপের জন্য পাসওয়ার্ড দিন (ঐচ্ছিক)" />
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn btn-primary" id="exportBackupBtn">⬇️ লোকাল ব্যাকআপ ডাউনলোড (.json)</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('restoreFileInput').click()">⬆️ ব্যাকআপ রিস্টোর করুন</button>
+          <input type="file" id="restoreFileInput" accept=".json" hidden />
+          <button class="btn btn-danger" id="clearAllDataBtn">🗑️ সকল ডেটা স্থায়ীভাবে মুছুন</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div><strong>Voter List Search Pro</strong> v1.0 | Authorized Election Duty Local System</div>
+    <div style="margin-top: 4px;">
+      Developed & Maintained by Salman Farshi | Website:
+      <a href="https://salmanfarshi1630.github.io/" target="_blank" rel="noopener noreferrer">https://salmanfarshi1630.github.io/</a>
+    </div>
+  </footer>
+
+  <!-- Bottom Mobile Navigation -->
+  <nav class="bottom-nav" aria-label="Mobile Bottom Navigation">
+    <button class="bottom-nav-btn active" data-view="dashboard"><span>🏠</span><span>হোম</span></button>
+    <button class="bottom-nav-btn" data-view="search"><span>🔍</span><span>সার্চ</span></button>
+    <button class="bottom-nav-btn" data-view="upload"><span>📤</span><span>আপলোড</span></button>
+    <button class="bottom-nav-btn" data-view="files"><span>📁</span><span>ফাইল</span></button>
+    <button class="bottom-nav-btn" data-view="settings"><span>⚙️</span><span>সেটিংস</span></button>
+  </nav>
+
+  <!-- ==================== MODAL 1: RECORD VERIFY & EDIT ==================== -->
+  <div class="modal-backdrop" id="verifyEditModal">
+    <div class="modal-box">
+      <div class="card-header">
+        <div class="card-title">✅ তথ্য যাচাই ও সংশোধন (OCR Verification)</div>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('verifyEditModal')">✕</button>
+      </div>
+      <input type="hidden" id="editRecId" />
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">ভোটারের নাম</label>
+          <input type="text" id="editRecName" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">পিতার নাম</label>
+          <input type="text" id="editRecFather" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">মাতার নাম</label>
+          <input type="text" id="editRecMother" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">ওয়ার্ড</label>
+          <input type="text" id="editRecWard" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">এলাকা / গ্রাম</label>
+          <input type="text" id="editRecArea" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">ভোটকেন্দ্র</label>
+          <input type="text" id="editRecCenter" class="form-control" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">মূল উৎসের Raw টেক্সট (তুলনা করার জন্য)</label>
+        <textarea id="editRecRawText" class="form-control" rows="4" readonly style="font-size: 0.8rem; opacity: 0.85;"></textarea>
+      </div>
+
+      <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;">
+        <button class="btn btn-secondary" id="viewSourcePdfPageBtn">📄 মূল PDF পৃষ্ঠা দেখুন</button>
+        <button class="btn btn-primary" id="saveVerifiedRecordBtn">✅ যাচাইকৃত হিসেবে সংরক্ষণ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: JPG PREVIEW & EXPORT ==================== -->
+  <div class="modal-backdrop" id="jpgExportModal">
+    <div class="modal-box" style="max-width: 640px;">
+      <div class="card-header">
+        <div class="card-title">🖼️ অফিসিয়াল তথ্য কার্ড প্রিভিউ (High-Res JPEG)</div>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('jpgExportModal')">✕</button>
+      </div>
+
+      <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 10px;">
+        ডাউনলোডের আগে তথ্য যাচাই করুন। সংবেদনশীল ব্যক্তিগত তথ্য (পূর্ণ বাসার ঠিকানা/জন্মতারিখ) ডিফল্টভাবে গোপন রাখা হয়েছে।
+      </p>
+
+      <div style="text-align: center; background: #040a14; padding: 12px; border-radius: 12px; border: 1px solid var(--border-color); overflow-x: auto;">
+        <canvas id="jpgPreviewCanvas" width="900" height="560" style="max-width: 100%; height: auto; border-radius: 8px;"></canvas>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; flex-wrap: wrap; gap: 10px;">
+        <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; cursor: pointer;">
+          <input type="checkbox" id="jpgWatermarkToggle" checked /> CONFIDENTIAL ওয়াটারমার্ক যুক্ত রাখুন
+        </label>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-secondary" onclick="closeModal('jpgExportModal')">বাতিল</button>
+          <button class="btn btn-primary" id="downloadJpgFinalBtn">⬇️ High-Res JPG ডাউনলোড</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: SOURCE PDF PAGE VIEWER ==================== -->
+  <div class="modal-backdrop" id="pdfSourceModal">
+    <div class="modal-box" style="max-width: 720px;">
+      <div class="card-header">
+        <div class="card-title" id="pdfModalTitle">📄 মূল PDF পৃষ্ঠা যাচাই</div>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('pdfSourceModal')">✕</button>
+      </div>
+      <div style="text-align: center; overflow: auto; max-height: 70vh; background: #040a14; padding: 10px; border-radius: 10px;">
+        <canvas id="pdfSourceCanvas" style="max-width: 100%; height: auto;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LOCK SCREEN & AUTHORIZATION OVERLAY ==================== -->
+  <div class="modal-backdrop" id="securityLockOverlay" style="z-index: 200;">
+    <div class="modal-box" style="max-width: 420px; text-align: center;">
+      <div style="font-family: 'Amiri', serif; font-size: 1.4rem; color: var(--accent); margin-bottom: 6px;">
+        بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
+      </div>
+      <h2 style="font-size: 1.25rem; margin-bottom: 6px;">🔐 Voter List Search Pro</h2>
+      <p id="lockSubtitle" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px;">
+        বৈধ নির্বাচনী দায়িত্ব পালনের জন্য অনুমোদন নিশ্চিত করুন
+      </p>
+
+      <div id="pinEntrySection" style="display: none; margin-bottom: 14px;">
+        <input type="password" id="unlockPinInput" maxlength="6" class="form-control" style="text-align: center; font-size: 1.2rem; letter-spacing: 6px;" placeholder="••••" />
+      </div>
+
+      <label style="display: flex; align-items: flex-start; gap: 8px; text-align: left; font-size: 0.8rem; color: var(--text-secondary); background: var(--bg-secondary); padding: 10px; border-radius: 10px; margin-bottom: 14px; cursor: pointer;">
+        <input type="checkbox" id="authDutyConsentCheck" checked />
+        <span>আমি নিশ্চিত করছি যে আমি বৈধ নির্বাচনী দায়িত্বে নিয়োজিত এবং এই অ্যাপের তথ্য কেবল অনুমোদিত কাজে ব্যবহার করব।</span>
+      </label>
+
+      <button class="btn btn-primary" style="width: 100%;" id="unlockAppBtn">✅ প্রবেশ করুন (Authorize & Unlock)</button>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION CORE ==================== -->
+  <script>
+    // Configure PDF.js Worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // -------------------- 1. INDEXEDDB DATABASE LAYER --------------------
+    const DB_NAME = 'VoterListSearchProDB';
+    const DB_VERSION = 1;
+    let dbInstance = null;
+
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('files')) {
+            db.createObjectStore('files', { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains('records')) {
+            const recStore = db.createObjectStore('records', { keyPath: 'id', autoIncrement: true });
+            recStore.createIndex('fileId', 'fileId', { unique: false });
+          }
+          if (!db.objectStoreNames.contains('notes')) {
+            db.createObjectStore('notes', { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains('logs')) {
+            db.createObjectStore('logs', { keyPath: 'id', autoIncrement: true });
+          }
+        };
+        request.onsuccess = (e) => {
+          dbInstance = e.target.result;
+          resolve(dbInstance);
+        };
+        request.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function dbPut(storeName, data) {
+      return new Promise((resolve, reject) => {
+        const tx = dbInstance.transaction(storeName, 'readwrite');
+        const req = tx.objectStore(storeName).put(data);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbGetAll(storeName) {
+      return new Promise((resolve, reject) => {
+        const tx = dbInstance.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbGet(storeName, key) {
+      return new Promise((resolve, reject) => {
+        const tx = dbInstance.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbDelete(storeName, key) {
+      return new Promise((resolve, reject) => {
+        const tx = dbInstance.transaction(storeName, 'readwrite');
+        const req = tx.objectStore(storeName).delete(key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteRecordsByFileId(fileId) {
+      const allRecords = await dbGetAll('records');
+      const tx = dbInstance.transaction('records', 'readwrite');
+      const store = tx.objectStore('records');
+      let deletedCount = 0;
+      for (const rec of allRecords) {
+        if (rec.fileId === fileId) {
+          store.delete(rec.id);
+          deletedCount++;
+        }
+      }
+      return new Promise((resolve) => {
+        tx.oncomplete = () => resolve(deletedCount);
+      });
+    }
+
+    // -------------------- 2. APP STATE & SETTINGS --------------------
+    const DEFAULT_SETTINGS = {
+      appName: 'Voter List Search Pro',
+      logoDataUrl: '',
+      lang: 'bn',
+      theme: 'dark',
+      fontScale: '1',
+      pin: '',
+      autoLockMinutes: 15,
+      urgentNotice: 'এই অ্যাপের সকল তথ্য কেবল বৈধ নির্বাচনী দায়িত্ব পালনের জন্য সংরক্ষিত। কোনো ব্যক্তিগত তথ্য অনলাইনে বা অননুমোদিত মাধ্যমে শেয়ার করবেন না।',
+      customButtons: [],
+      profile: { name: '', role: '', area: '', phone: '' },
+      searchHistory: []
+    };
+
+    let appSettings = JSON.parse(localStorage.getItem('vlsp_settings') || 'null') || { ...DEFAULT_SETTINGS };
+    let cancelProcessingFlag = false;
+    let activeJpgRecord = null;
+    let lastActivityTimestamp = Date.now();
+
+    function saveSettings() {
+      localStorage.setItem('vlsp_settings', JSON.stringify(appSettings));
+      applySettingsToUI();
+    }
+
+    function applySettingsToUI() {
+      document.documentElement.setAttribute('data-theme', appSettings.theme);
+      document.documentElement.style.setProperty('--font-scale', appSettings.fontScale || '1');
+      document.getElementById('headerAppName').textContent = appSettings.appName || 'Voter List Search Pro';
+      document.getElementById('setAppName').value = appSettings.appName || 'Voter List Search Pro';
+      document.getElementById('urgentNoticeText').textContent = appSettings.urgentNotice;
+      document.getElementById('setNoticeText').value = appSettings.urgentNotice;
+      document.getElementById('setLang').value = appSettings.lang;
+      document.getElementById('setFontSize').value = appSettings.fontScale || '1';
+      document.getElementById('setAutoLockMinutes').value = String(appSettings.autoLockMinutes ?? 15);
+
+      const logoBox = document.getElementById('headerLogoBox');
+      if (appSettings.logoDataUrl) {
+        logoBox.innerHTML = `<img src="${appSettings.logoDataUrl}" alt="Logo" />`;
+      } else {
+        logoBox.textContent = (appSettings.appName || 'VL').slice(0, 2).toUpperCase();
+      }
+
+      // Profile fields
+      document.getElementById('profName').value = appSettings.profile?.name || '';
+      document.getElementById('profRole').value = appSettings.profile?.role || '';
+      document.getElementById('profArea').value = appSettings.profile?.area || '';
+      document.getElementById('profPhone').value = appSettings.profile?.phone || '';
+
+      renderCustomButtons();
+      renderSearchHistory();
+    }
+
+    // -------------------- 3. UTILITIES & BENGALI/ENGLISH NORMALIZER --------------------
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      if (type === 'danger') el.style.borderLeftColor = 'var(--danger)';
+      if (type === 'warning') el.style.borderLeftColor = 'var(--warning)';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    function bnToEnDigits(str) {
+      if (!str) return '';
+      const map = { '০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9' };
+      return String(str).replace(/[০-৯]/g, d => map[d]);
+    }
+
+    function normalizeForSearch(str, fuzzy = true) {
+      if (!str) return '';
+      let s = bnToEnDigits(String(str)).toLowerCase().trim();
+      if (fuzzy) {
+        // Normalize common Bengali spelling variations (ী/ি, ূ/ু, ড়/র, ং/ঙ, ঁ)
+        s = s.replace(/ী/g, 'ি')
+             .replace(/ূ/g, 'ু')
+             .replace(/[ড়ঢ়]/g, 'র')
+             .replace(/য়/g, 'য়')
+             .replace(/ঃ|ঁ/g, '')
+             .replace(/\s+/g, ' ');
+      }
+      return s;
+    }
+
+    async function addActivityLog(actionText) {
+      await dbPut('logs', {
+        text: actionText,
+        timestamp: new Date().toISOString(),
+        dateStr: new Date().toLocaleDateString('bn-BD')
+      });
+    }
+
+    // -------------------- 4. CLOCK & NAVIGATION --------------------
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('liveClock').textContent = now.toLocaleTimeString('en-US', { hour12: true });
+      document.getElementById('liveDate').textContent = now.toLocaleDateString('bn-BD', {
+        weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById('view-' + viewName);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-tab, .bottom-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+
+      if (viewName === 'dashboard') refreshDashboardStats();
+      if (viewName === 'files') renderFileManager();
+      if (viewName === 'areas') populateAreaDropdowns();
+      if (viewName === 'notes') renderNotes();
+      if (viewName === 'reports') renderReports();
+    }
+
+    document.querySelectorAll('.nav-tab, .bottom-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    // -------------------- 5. VOTER TEXT PARSER (BENGALI & ENGLISH) --------------------
+    function extractVoterRecordsFromPageText(pageText, meta) {
+      const records = [];
+      const cleanText = pageText.replace(/\r/g, '\n');
+
+      // Extract Header Area Metadata if present in page
+      const distMatch = cleanText.match(/(?:জেলা|District)\s*[:ঃ-]?\s*([^\n,।]+)/i);
+      const upzMatch = cleanText.match(/(?:উপজেলা|থানা|Upazila)\s*[:ঃ-]?\s*([^\n,।]+)/i);
+      const unionMatch = cleanText.match(/(?:ইউনিয়ন|ইউনিয়ন|পৌরসভা|Union)\s*[:ঃ-]?\s*([^\n,।]+)/i);
+      const wardMatch = cleanText.match(/(?:ওয়ার্ড|ওয়ার্ড|Ward)\s*(?:নং|No)?\s*[:ঃ-]?\s*([০-৯0-9]+)/i);
+      const centerMatch = cleanText.match(/(?:ভোটকেন্দ্র|কেন্দ্রের নাম|Polling Center)\s*[:ঃ-]?\s*([^\n।]+)/i);
+      const villageMatch = cleanText.match(/(?:গ্রাম|মহল্লা|এলাকা|Village)\s*[:ঃ-]?\s*([^\n,।]+)/i);
+
+      const detectedDistrict = distMatch ? distMatch[1].trim() : '';
+      const detectedUpazila = upzMatch ? upzMatch[1].trim() : '';
+      const detectedUnion = unionMatch ? unionMatch[1].trim() : '';
+      const detectedWard = wardMatch ? wardMatch[1].trim() : '';
+      const detectedCenter = centerMatch ? centerMatch[1].trim() : '';
+      const detectedVillage = villageMatch ? villageMatch[1].trim() : (meta.defaultArea || '');
+
+      // Split blocks by Voter Serial or "নাম:" / "Name:"
+      const blocks = cleanText.split(/(?=(?:^|\n)\s*(?:[০-৯0-9]{1,4}[\.\)]\s*)?(?:নাম|ভোটারের নাম|Name)\s*[:ঃ-])/gi);
+
+      for (const block of blocks) {
+        const nameMatch = block.match(/(?:নাম|ভোটারের নাম|Name)\s*[:ঃ-]\s*([^\n]+)/i);
+        if (!nameMatch) continue;
+
+        const name = nameMatch[1].replace(/ভোটার নং.*$/i, '').trim();
+        if (!name || name.length < 2) continue;
+
+        const fatherMatch = block.match(/(?:পিতা|পিতার নাম|স্বামী|Father(?:'s Name)?)\s*[:ঃ-]\s*([^\n]+)/i);
+        const motherMatch = block.match(/(?:মাতা|মাতার নাম|Mother(?:'s Name)?)\s*[:ঃ-]\s*([^\n]+)/i);
+        const blockAreaMatch = block.match(/(?:ঠিকানা|গ্রাম|এলাকা|মহল্লা|Address)\s*[:ঃ-]\s*([^\n]+)/i);
+
+        // Sanitize sensitive numbers (NID/Voter ID/DOB) from public display fields
+        const safeArea = (blockAreaMatch ? blockAreaMatch[1] : detectedVillage)
+          .replace(/(?:ভোটার নং|NID|জন্ম তারিখ|DOB).*$/gi, '')
+          .trim();
+
+        records.push({
+          fileId: meta.fileId,
+          fileName: meta.fileName,
+          pageNumber: meta.pageNumber,
+          name: name,
+          fatherName: fatherMatch ? fatherMatch[1].trim() : 'উল্লেখ নেই',
+          motherName: motherMatch ? motherMatch[1].trim() : '',
+          district: detectedDistrict,
+          upazila: detectedUpazila,
+          union: detectedUnion,
+          ward: detectedWard,
+          village: safeArea || detectedVillage || 'উৎস ফাইলে নির্ধারিত',
+          pollingCenter: detectedCenter || 'উৎস ফাইল দ্রষ্টব্য',
+          extractionMethod: meta.method,
+          verified: meta.method === 'Direct Text',
+          rawSnippet: block.trim().slice(0, 450)
+        });
+      }
+
+      // Fallback: If structured labels weren't matched, parse line-by-line or CSV rows
+      if (records.length === 0 && cleanText.trim().length > 15) {
+        const lines = cleanText.split('\n').map(l => l.trim()).filter(l => l.length > 3);
+        if (meta.isCsv) {
+          lines.forEach((line, idx) => {
+            if (idx === 0 && /name|নাম/i.test(line)) return;
+            const cols = line.split(',').map(c => c.trim());
+            if (cols[0]) {
+              records.push({
+                fileId: meta.fileId,
+                fileName: meta.fileName,
+                pageNumber: meta.pageNumber,
+                name: cols[0],
+                fatherName: cols[1] || 'উল্লেখ নেই',
+                motherName: cols[2] || '',
+                district: detectedDistrict,
+                upazila: detectedUpazila,
+                union: detectedUnion,
+                ward: cols[3] || detectedWard,
+                village: cols[4] || detectedVillage || 'CSV উৎস',
+                pollingCenter: cols[5] || detectedCenter || 'উৎস ফাইল দ্রষ্টব্য',
+                extractionMethod: 'CSV Parse',
+                verified: true,
+                rawSnippet: line
+              });
+            }
+          });
+        } else {
+          // Store page block so user can still search & verify raw extracted text
+          records.push({
+            fileId: meta.fileId,
+            fileName: meta.fileName,
+            pageNumber: meta.pageNumber,
+            name: lines[0].slice(0, 60),
+            fatherName: lines[1] ? lines[1].slice(0, 60) : 'যাচাই প্রয়োজন',
+            motherName: '',
+            district: detectedDistrict,
+            upazila: detectedUpazila,
+            union: detectedUnion,
+            ward: detectedWard,
+            village: detectedVillage || 'উৎস ফাইল দ্রষ্টব্য',
+            pollingCenter: detectedCenter || 'উৎস ফাইল দ্রষ্টব্য',
+            extractionMethod: meta.method,
+            verified: false,
+            rawSnippet: cleanText.slice(0, 600)
+          });
+        }
+      }
+
+      return records;
+    }
+
+    // -------------------- 6. PDF, ZIP & TESSERACT OCR ENGINE --------------------
+    async function handleIncomingFiles(fileList) {
+      const files = Array.from(fileList);
+      if (!files.length) return;
+
+      cancelProcessingFlag = false;
+      const queueCard = document.getElementById('processingQueueCard');
+      const queueTitle = document.getElementById('queueStatusTitle');
+      const queueDetail = document.getElementById('queueStatusDetail');
+      const progressFill = document.getElementById('queueProgressFill');
+      const sessionList = document.getElementById('uploadSessionList');
+
+      queueCard.style.display = 'block';
+      sessionList.innerHTML = '';
+      document.getElementById('dashProcStatus').textContent = 'প্রসেসিং চলছে...';
+
+      const existingFiles = await dbGetAll('files');
+
+      for (let i = 0; i < files.length; i++) {
+        if (cancelProcessingFlag) {
+          showToast('প্রসেসিং বাতিল করা হয়েছে।', 'warning');
+          break;
+        }
+
+        const file = files[i];
+        const ext = file.name.split('.').pop().toLowerCase();
+
+        // Validate allowed file types
+        if (!['pdf', 'zip', 'csv', 'txt'].includes(ext)) {
+          showToast(`অননুমোদিত ফাইল বাতিল: ${file.name}`, 'danger');
+          continue;
+        }
+
+        // Duplicate Detection
+        const isDuplicate = existingFiles.some(f => f.name === file.name && f.size === file.size);
+        if (isDuplicate) {
+          const proceed = confirm(`"${file.name}" ফাইলটি ইতিমধ্যে আপলোড করা আছে। পুনরায় প্রসেস করতে চান?`);
+          if (!proceed) continue;
+        }
+
+        const fileId = 'file_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        const fileRecord = {
+          id: fileId,
+          name: file.name,
+          type: ext,
+          size: file.size,
+          uploadDate: new Date().toISOString(),
+          processDate: null,
+          status: 'processing',
+          recordCount: 0,
+          blob: file
+        };
+
+        await dbPut('files', fileRecord);
+        renderSessionQueueItem(fileRecord);
+
+        try {
+          queueTitle.textContent = `প্রসেসিং (${i + 1}/${files.length}): ${file.name}`;
+          progressFill.style.width = '10%';
+
+          let extractedCount = 0;
+          if (ext === 'pdf') {
+            extractedCount = await processSinglePdf(file, fileId, file.name, (pct, msg) => {
+              progressFill.style.width = pct + '%';
+              queueDetail.textContent = msg;
+            });
+          } else if (ext === 'zip') {
+            extractedCount = await processZipArchive(file, fileId, file.name, (pct, msg) => {
+              progressFill.style.width = pct + '%';
+              queueDetail.textContent = msg;
+            });
+          } else if (ext === 'csv' || ext === 'txt') {
+            const text = await file.text();
+            const recs = extractVoterRecordsFromPageText(text, {
+              fileId, fileName: file.name, pageNumber: 1,
+              method: ext.toUpperCase(), isCsv: ext === 'csv',
+              defaultArea: document.getElementById('uploadDefaultArea').value.trim()
+            });
+            for (const r of recs) await dbPut('records', r);
+            extractedCount = recs.length;
+            progressFill.style.width = '100%';
+          }
+
+          fileRecord.status = cancelProcessingFlag ? 'failed' : 'processed';
+          fileRecord.processDate = new Date().toISOString();
+          fileRecord.recordCount = extractedCount;
+          await dbPut('files', fileRecord);
+          await addActivityLog(`ফাইল প্রসেস সম্পন্ন: ${file.name} (${extractedCount} রেকর্ড)`);
+          showToast(`সফল: ${file.name} (${extractedCount} রেকর্ড)`);
+        } catch (err) {
+          console.error(err);
+          fileRecord.status = 'failed';
+          fileRecord.errorMsg = err.message || 'Processing Error';
+          await dbPut('files', fileRecord);
+          await addActivityLog(`ফাইল প্রসেসিং ব্যর্থ: ${file.name}`);
+          showToast(`ব্যর্থ: ${file.name}`, 'danger');
+        }
+
+        renderSessionQueueItem(fileRecord, true);
+      }
+
+      document.getElementById('dashProcStatus').textContent = 'প্রস্তুত (Idle)';
+      refreshDashboardStats();
+      renderFileManager();
+    }
+
+    async function processSinglePdf(pdfBlobOrBuffer, fileId, displayFileName, onProgress) {
+      const arrayBuffer = pdfBlobOrBuffer instanceof ArrayBuffer
+        ? pdfBlobOrBuffer
+        : await pdfBlobOrBuffer.arrayBuffer();
+
+      const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const totalPages = pdfDoc.numPages;
+      const mode = document.getElementById('extractionMode').value;
+      const ocrLang = document.getElementById('ocrLangSelect').value;
+      const defaultArea = document.getElementById('uploadDefaultArea').value.trim();
+
+      let totalExtracted = 0;
+      let tesseractWorker = null;
+
+      for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+        if (cancelProcessingFlag) break;
+
+        const pct = Math.round((pageNum / totalPages) * 100);
+        onProgress(pct, `${displayFileName} — পৃষ্ঠা ${pageNum} / ${totalPages} বিশ্লেষণ হচ্ছে...`);
+
+        const page = await pdfDoc.getPage(pageNum);
+        let pageText = '';
+        let methodUsed = 'Direct Text';
+
+        if (mode !== 'ocr') {
+          const textContent = await page.getTextContent();
+          pageText = textContent.items.map(item => item.str).join(' ');
+        }
+
+        // If text is missing or Force OCR selected, run Tesseract.js
+        if (mode === 'ocr' || (mode === 'auto' && pageText.replace(/\s+/g, '').length < 25)) {
+          onProgress(pct, `${displayFileName} — পৃষ্ঠা ${pageNum}/${totalPages} OCR চলছে (${ocrLang})...`);
+          const viewport = page.getViewport({ scale: 1.6 });
+          const canvas = document.createElement('canvas');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          const ctx = canvas.getContext('2d');
+          await page.render({ canvasContext: ctx, viewport }).promise;
+
+          if (!tesseractWorker) {
+            tesseractWorker = await Tesseract.createWorker(ocrLang);
+          }
+          const ocrResult = await tesseractWorker.recognize(canvas);
+          pageText = ocrResult.data.text || '';
+          methodUsed = 'OCR (' + ocrLang + ')';
+
+          // Memory cleanup
+          canvas.width = 0;
+          canvas.height = 0;
+        }
+
+        const pageRecords = extractVoterRecordsFromPageText(pageText, {
+          fileId,
+          fileName: displayFileName,
+          pageNumber: pageNum,
+          method: methodUsed,
+          defaultArea
+        });
+
+        for (const rec of pageRecords) {
+          await dbPut('records', rec);
+          totalExtracted++;
+        }
+      }
+
+      if (tesseractWorker) {
+        await tesseractWorker.terminate();
+      }
+      return totalExtracted;
+    }
+
+    async function processZipArchive(zipFile, fileId, zipName, onProgress) {
+      const zip = await JSZip.loadAsync(zipFile);
+      const entries = Object.values(zip.files).filter(entry => !entry.dir);
+      let totalZipRecords = 0;
+
+      for (let i = 0; i < entries.length; i++) {
+        if (cancelProcessingFlag) break;
+        const entry = entries[i];
+        const innerName = entry.name.split('/').pop();
+        const ext = innerName.split('.').pop().toLowerCase();
+
+        if (!['pdf', 'csv', 'txt'].includes(ext)) continue;
+
+        const basePct = Math.round(((i + 1) / entries.length) * 100);
+        onProgress(basePct, `ZIP (${zipName}) -> ${innerName} প্রসেস হচ্ছে...`);
+
+        if (ext === 'pdf') {
+          const buf = await entry.async('arraybuffer');
+          totalZipRecords += await processSinglePdf(buf, fileId, `${zipName} / ${innerName}`, onProgress);
+        } else {
+          const text = await entry.async('string');
+          const recs = extractVoterRecordsFromPageText(text, {
+            fileId,
+            fileName: `${zipName} / ${innerName}`,
+            pageNumber: 1,
+            method: ext.toUpperCase(),
+            isCsv: ext === 'csv',
+            defaultArea: document.getElementById('uploadDefaultArea').value.trim()
+          });
+          for (const r of recs) {
+            await dbPut('records', r);
+            totalZipRecords++;
+          }
+        }
+      }
+      return totalZipRecords;
+    }
+
+    function renderSessionQueueItem(fileRec, replace = false) {
+      const list = document.getElementById('uploadSessionList');
+      let item = document.getElementById('q_' + fileRec.id);
+      if (!item) {
+        item = document.createElement('div');
+        item.id = 'q_' + fileRec.id;
+        item.className = 'result-item';
+        list.appendChild(item);
+      }
+      const badgeClass = fileRec.status === 'processed' ? 'badge-success' : fileRec.status === 'failed' ? 'badge-danger' : 'badge-warning';
+      item.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong>${fileRec.name}</strong>
+            <div style="font-size:0.78rem; color:var(--text-secondary);">
+              সাইজ: ${formatBytes(fileRec.size)} | তারিখ: ${new Date(fileRec.uploadDate).toLocaleString('bn-BD')}
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="badge ${badgeClass}">${fileRec.status.toUpperCase()} (${fileRec.recordCount} রেকর্ড)</span>
+            ${fileRec.status === 'failed' ? `<button class="btn btn-secondary btn-sm" onclick="reprocessFile('${fileRec.id}')">🔄 Retry</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // Drag & Drop Listeners
+    const dropZone = document.getElementById('dropZone');
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      handleIncomingFiles(e.dataTransfer.files);
+    });
+
+    document.getElementById('pdfFileInput').addEventListener('change', (e) => handleIncomingFiles(e.target.files));
+    document.getElementById('zipFileInput').addEventListener('change', (e) => handleIncomingFiles(e.target.files));
+    document.getElementById('cancelProcessingBtn').addEventListener('click', () => { cancelProcessingFlag = true; });
+
+    // -------------------- 7. ADVANCED SEARCH ENGINE --------------------
+    async function executeVoterSearch() {
+      const qName = normalizeForSearch(document.getElementById('searchName').value, document.getElementById('fuzzyMatchCheck').checked);
+      const qFather = normalizeForSearch(document.getElementById('searchFather').value, document.getElementById('fuzzyMatchCheck').checked);
+      const qMother = normalizeForSearch(document.getElementById('searchMother').value, document.getElementById('fuzzyMatchCheck').checked);
+      const qArea = normalizeForSearch(document.getElementById('searchArea').value, true);
+      const qWard = normalizeForSearch(document.getElementById('searchWard').value, true);
+      const qCenter = normalizeForSearch(document.getElementById('searchCenter').value, true);
+
+      const fuzzy = document.getElementById('fuzzyMatchCheck').checked;
+      const allRecords = await dbGetAll('records');
+
+      const matches = allRecords.filter(rec => {
+        const rName = normalizeForSearch(rec.name, fuzzy);
+        const rFather = normalizeForSearch(rec.fatherName, fuzzy);
+        const rMother = normalizeForSearch(rec.motherName, fuzzy);
+        const rArea = normalizeForSearch(`${rec.village} ${rec.union} ${rec.upazila} ${rec.district}`, true);
+        const rWard = normalizeForSearch(rec.ward, true);
+        const rCenter = normalizeForSearch(rec.pollingCenter, true);
+
+        if (qName && !rName.includes(qName)) return false;
+        if (qFather && !rFather.includes(qFather)) return false;
+        if (qMother && !rMother.includes(qMother)) return false;
+        if (qArea && !rArea.includes(qArea)) return false;
+        if (qWard && !rWard.includes(qWard)) return false;
+        if (qCenter && !rCenter.includes(qCenter)) return false;
+        return true;
+      });
+
+      // Save to Search History if Name or Father searched
+      const historyTerm = [document.getElementById('searchName').value.trim(), document.getElementById('searchFather').value.trim()]
+        .filter(Boolean).join(' + ');
+      if (historyTerm) {
+        appSettings.searchHistory = [historyTerm, ...appSettings.searchHistory.filter(h => h !== historyTerm)].slice(0, 8);
+        saveSettings();
+      }
+
+      renderSearchResults(matches, 'searchResultsContainer', 'searchResultCount');
+    }
+
+    function renderSearchResults(records, containerId, badgeId) {
+      const container = document.getElementById(containerId);
+      if (badgeId) document.getElementById(badgeId).textContent = `${records.length} টি সম্ভাব্য মিল`;
+
+      if (!records.length) {
+        container.innerHTML = `<div class="empty-state">কোনো মিল পাওয়া যায়নি। বানান পরিবর্তন করে অথবা আংশিক নাম লিখে চেষ্টা করুন।</div>`;
+        return;
+      }
+
+      // Check duplicate names to warn officer
+      const nameCounts = {};
+      records.forEach(r => { nameCounts[r.name] = (nameCounts[r.name] || 0) + 1; });
+
+      container.innerHTML = records.slice(0, 100).map(rec => {
+        const isDuplicateName = nameCounts[rec.name] > 1;
+        return `
+          <div class="result-item">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <strong style="font-size:1.05rem; color:var(--text-primary);">${rec.name}</strong>
+                  ${rec.verified
+                    ? `<span class="badge badge-success">✅ Verified</span>`
+                    : `<span class="badge badge-warning">⚠️ OCR যাচাই প্রয়োজন</span>`}
+                  ${isDuplicateName
+                    ? `<span class="badge badge-danger">একই নামের একাধিক ব্যক্তি (${nameCounts[rec.name]} জন)</span>`
+                    : ''}
+                </div>
+                <div style="color:var(--text-secondary); font-size:0.88rem; margin-top:3px;">
+                  পিতার নাম: <strong>${rec.fatherName}</strong>
+                  ${rec.motherName ? ` | মাতার নাম: <strong>${rec.motherName}</strong>` : ''}
+                </div>
+              </div>
+
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-secondary btn-sm" onclick="openVerifyEditModal(${rec.id})">✏️ যাচাই / সংশোধন</button>
+                <button class="btn btn-secondary btn-sm" onclick="openSourcePdfPage('${rec.fileId}', ${rec.pageNumber})">📄 মূল পৃষ্ঠা (${rec.pageNumber})</button>
+                <button class="btn btn-primary btn-sm" onclick="openJpgExportModal(${rec.id})">🖼️ JPG Card</button>
+              </div>
+            </div>
+
+            <div class="result-meta">
+              <div><span style="color:var(--text-muted);">এলাকা:</span> ${rec.village}</div>
+              <div><span style="color:var(--text-muted);">ওয়ার্ড:</span> ${rec.ward || 'উৎস দ্রষ্টব্য'}</div>
+              <div><span style="color:var(--text-muted);">ভোটকেন্দ্র:</span> ${rec.pollingCenter}</div>
+              <div><span style="color:var(--text-muted);">উৎস:</span> ${rec.fileName} (পৃষ্ঠা ${rec.pageNumber})</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSearchHistory() {
+      const bar = document.getElementById('searchHistoryBar');
+      if (!appSettings.searchHistory?.length) { bar.innerHTML = ''; return; }
+      bar.innerHTML = `<span style="font-size:0.78rem; color:var(--text-muted);">সাম্প্রতিক সার্চ:</span>` +
+        appSettings.searchHistory.map(term => `
+          <button class="btn btn-secondary btn-sm" style="padding:3px 9px; font-size:0.76rem;"
+            onclick="document.getElementById('searchName').value='${term.split(' + ')[0]}'; executeVoterSearch();">
+            🕒 ${term}
+          </button>
+        `).join('');
+    }
+
+    document.getElementById('executeSearchBtn').addEventListener('click', executeVoterSearch);
+    document.getElementById('resetSearchBtn').addEventListener('click', () => {
+      ['searchName', 'searchFather', 'searchMother', 'searchArea', 'searchWard', 'searchCenter'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('searchResultsContainer').innerHTML = `<div class="empty-state">সার্চ ফিল্টার রিসেট করা হয়েছে।</div>`;
+      document.getElementById('searchResultCount').textContent = '0 টি মিল';
+    });
+
+    // Home Quick Search Bridge
+    document.getElementById('homeQuickSearchBtn').addEventListener('click', () => {
+      const val = document.getElementById('homeQuickSearchInput').value.trim();
+      switchView('search');
+      document.getElementById('searchName').value = val;
+      executeVoterSearch();
+    });
+    document.getElementById('homeQuickSearchInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') document.getElementById('homeQuickSearchBtn').click();
+    });
+
+    // -------------------- 8. RECORD VERIFICATION & SOURCE PAGE VIEWER --------------------
+    async function openVerifyEditModal(recordId) {
+      const rec = await dbGet('records', recordId);
+      if (!rec) return;
+      document.getElementById('editRecId').value = rec.id;
+      document.getElementById('editRecName').value = rec.name;
+      document.getElementById('editRecFather').value = rec.fatherName;
+      document.getElementById('editRecMother').value = rec.motherName || '';
+      document.getElementById('editRecWard').value = rec.ward || '';
+      document.getElementById('editRecArea').value = rec.village || '';
+      document.getElementById('editRecCenter').value = rec.pollingCenter || '';
+      document.getElementById('editRecRawText').value = rec.rawSnippet || '';
+
+      document.getElementById('viewSourcePdfPageBtn').onclick = () => openSourcePdfPage(rec.fileId, rec.pageNumber);
+      document.getElementById('verifyEditModal').classList.add('open');
+    }
+
+    document.getElementById('saveVerifiedRecordBtn').addEventListener('click', async () => {
+      const id = Number(document.getElementById('editRecId').value);
+      const rec = await dbGet('records', id);
+      if (!rec) return;
+
+      rec.name = document.getElementById('editRecName').value.trim();
+      rec.fatherName = document.getElementById('editRecFather').value.trim();
+      rec.motherName = document.getElementById('editRecMother').value.trim();
+      rec.ward = document.getElementById('editRecWard').value.trim();
+      rec.village = document.getElementById('editRecArea').value.trim();
+      rec.pollingCenter = document.getElementById('editRecCenter').value.trim();
+      rec.verified = true;
+
+      await dbPut('records', rec);
+      closeModal('verifyEditModal');
+      showToast('রেকর্ডটি যাচাইকৃত হিসেবে সংরক্ষণ করা হয়েছে।');
+      executeVoterSearch();
+    });
+
+    async function openSourcePdfPage(fileId, pageNumber) {
+      const fileRec = await dbGet('files', fileId);
+      if (!fileRec || !fileRec.blob || fileRec.type !== 'pdf') {
+        showToast('মূল PDF পৃষ্ঠা কেবল সরাসরি আপলোডকৃত PDF ফাইলের জন্য প্রদর্শিত হয়।', 'warning');
+        return;
+      }
+
+      document.getElementById('pdfModalTitle').textContent = `📄 ${fileRec.name} — পৃষ্ঠা ${pageNumber}`;
+      document.getElementById('pdfSourceModal').classList.add('open');
+
+      const buf = await fileRec.blob.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      const page = await pdf.getPage(Math.min(pageNumber, pdf.numPages));
+      const viewport = page.getViewport({ scale: 1.5 });
+
+      const canvas = document.getElementById('pdfSourceCanvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+    }
+
+    // -------------------- 9. ONE-CLICK HIGH-RES JPG CARD GENERATOR --------------------
+    async function openJpgExportModal(recordId) {
+      const rec = await dbGet('records', recordId);
+      if (!rec) return;
+      activeJpgRecord = rec;
+      renderJpgCardCanvas();
+      document.getElementById('jpgExportModal').classList.add('open');
+    }
+
+    function renderJpgCardCanvas() {
+      if (!activeJpgRecord) return;
+      const rec = activeJpgRecord;
+      const canvas = document.getElementById('jpgPreviewCanvas');
+      const ctx = canvas.getContext('2d');
+      const showWatermark = document.getElementById('jpgWatermarkToggle').checked;
+
+      // High-Res 900x560 Canvas
+      ctx.fillStyle = '#071222';
+      ctx.fillRect(0, 0, 900, 560);
+
+      // Emerald Header Strip
+      const grad = ctx.createLinearGradient(0, 0, 900, 0);
+      grad.addColorStop(0, '#065f46');
+      grad.addColorStop(1, '#10b981');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 900, 96);
+
+      // Bismillah & App Title
+      ctx.fillStyle = '#ecfdf5';
+      ctx.font = 'bold 20px "Amiri", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ', 450, 30);
+
+      ctx.font = 'bold 26px "Noto Sans Bengali", sans-serif';
+      ctx.fillText(`${appSettings.appName} — নির্বাচনী তথ্য স্লিপ`, 450, 68);
+
+      // Border Frame
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(18, 18, 864, 524);
+
+      // Record Fields (Sanitized - No sensitive NID/DOB/Full Home Address)
+      ctx.textAlign = 'left';
+      const rows = [
+        ['ভোটারের নাম:', rec.name],
+        ['পিতার নাম:', rec.fatherName],
+        ['মাতার নাম:', rec.motherName || 'উল্লেখ নেই'],
+        ['এলাকা / গ্রাম:', rec.village],
+        ['ওয়ার্ড নম্বর:', rec.ward || 'উৎস ফাইল দ্রষ্টব্য'],
+        ['ভোটকেন্দ্র:', rec.pollingCenter],
+        ['উৎস ও পৃষ্ঠা:', `${rec.fileName} (Page #${rec.pageNumber})`]
+      ];
+
+      let y = 148;
+      rows.forEach(([label, val]) => {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 21px "Noto Sans Bengali", sans-serif';
+        ctx.fillText(label, 48, y);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 22px "Noto Sans Bengali", sans-serif';
+        ctx.fillText(String(val).slice(0, 48), 235, y);
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(45, y + 14);
+        ctx.lineTo(855, y + 14);
+        ctx.stroke();
+        y += 50;
+      });
+
+      // Footer Note
+      ctx.fillStyle = '#34d399';
+      ctx.font = '600 16px "Noto Sans Bengali", sans-serif';
+      ctx.fillText(`যাচাই অবস্থা: ${rec.verified ? 'Verified' : 'Unverified'} | তারিখ: ${new Date().toLocaleDateString('bn-BD')}`, 48, 518);
+
+      // Diagonal Watermark
+      if (showWatermark) {
+        ctx.save();
+        ctx.translate(450, 310);
+        ctx.rotate(-0.26);
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.13)';
+        ctx.font = 'bold 28px "Inter", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('CONFIDENTIAL - AUTHORIZED ELECTION DUTY USE ONLY', 0, 0);
+        ctx.restore();
+      }
+    }
+
+    document.getElementById('jpgWatermarkToggle').addEventListener('change', renderJpgCardCanvas);
+    document.getElementById('downloadJpgFinalBtn').addEventListener('click', () => {
+      if (!activeJpgRecord) return;
+      const canvas = document.getElementById('jpgPreviewCanvas');
+      canvas.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Voter_Slip_${activeJpgRecord.name.replace(/\s+/g, '_')}_P${activeJpgRecord.pageNumber}.jpg`;
+        a.click();
+        URL.revokeObjectURL(url);
+        addActivityLog(`JPG স্লিপ ডাউনলোড: ${activeJpgRecord.name}`);
+        showToast('High-Res JPG কার্ড ডাউনলোড সম্পন্ন হয়েছে।');
+      }, 'image/jpeg', 0.95);
+    });
+
+    // -------------------- 10. FILE MANAGER & CASCADE DELETION --------------------
+    let currentFileFilter = 'all';
+
+    async function renderFileManager() {
+      const files = await dbGetAll('files');
+      const tbody = document.getElementById('fileManagerTableBody');
+
+      const filtered = files.filter(f => {
+        if (currentFileFilter === 'all') return true;
+        if (currentFileFilter === 'pdf') return f.type === 'pdf';
+        if (currentFileFilter === 'zip') return f.type === 'zip';
+        if (currentFileFilter === 'processed') return f.status === 'processed';
+        if (currentFileFilter === 'failed') return f.status === 'failed';
+        return true;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">এই ক্যাটাগরিতে কোনো ফাইল নেই।</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(f => `
+        <tr>
+          <td><strong>${f.name}</strong></td>
+          <td><span class="badge badge-info">${f.type.toUpperCase()}</span> ${formatBytes(f.size)}</td>
+          <td style="font-size:0.78rem; color:var(--text-secondary);">
+            আপলোড: ${new Date(f.uploadDate).toLocaleDateString('bn-BD')}<br/>
+            প্রসেস: ${f.processDate ? new Date(f.processDate).toLocaleDateString('bn-BD') : '-'}
+          </td>
+          <td>
+            <span class="badge ${f.status === 'processed' ? 'badge-success' : 'badge-danger'}">${f.status}</span>
+            <div style="font-size:0.78rem; margin-top:2px;">${f.recordCount} রেকর্ড</div>
+          </td>
+          <td>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${f.type === 'pdf' ? `<button class="btn btn-secondary btn-sm" onclick="openSourcePdfPage('${f.id}', 1)">👁️ Preview</button>` : ''}
+              <button class="btn btn-secondary btn-sm" onclick="reprocessFile('${f.id}')">🔄 Reprocess</button>
+              <button class="btn btn-danger btn-sm" onclick="confirmDeleteFile('${f.id}', '${f.name}', ${f.recordCount})">🗑️ Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.querySelectorAll('.file-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.file-filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFileFilter = btn.dataset.filter;
+        renderFileManager();
+      });
+    });
+
+    async function reprocessFile(fileId) {
+      const f = await dbGet('files', fileId);
+      if (!f || !f.blob) { showToast('ফাইল ব্লব পাওয়া যায়নি।', 'danger'); return; }
+      await deleteRecordsByFileId(fileId);
+      switchView('upload');
+      handleIncomingFiles([f.blob]);
+    }
+
+    async function confirmDeleteFile(fileId, fileName, recCount) {
+      const ok = confirm(`সতর্কতা: "${fileName}" ফাইলটি মুছে ফেললে এর সাথে যুক্ত সকল (${recCount} টি) ভোটার রেকর্ডও স্থায়ীভাবে মুছে যাবে।\n\nআপনি কি নিশ্চিত?`);
+      if (!ok) return;
+
+      const removedRecs = await deleteRecordsByFileId(fileId);
+      await dbDelete('files', fileId);
+      await addActivityLog(`ফাইল ও ${removedRecs} টি সংশ্লিষ্ট রেকর্ড মুছে ফেলা হয়েছে: ${fileName}`);
+      showToast(`ফাইল এবং ${removedRecs} টি সংশ্লিষ্ট রেকর্ড মুছে ফেলা হয়েছে।`);
+      renderFileManager();
+      refreshDashboardStats();
+    }
+
+    // -------------------- 11. AREA MANAGEMENT --------------------
+    async function populateAreaDropdowns() {
+      const records = await dbGetAll('records');
+      const fillSelect = (id, key, defaultText) => {
+        const sel = document.getElementById(id);
+        const unique = [...new Set(records.map(r => r[key]).filter(Boolean))];
+        sel.innerHTML = `<option value="">${defaultText}</option>` + unique.map(v => `<option value="${v}">${v}</option>`).join('');
+      };
+      fillSelect('areaDistrict', 'district', 'সকল জেলা');
+      fillSelect('areaUpazila', 'upazila', 'সকল উপজেলা');
+      fillSelect('areaUnion', 'union', 'সকল ইউনিয়ন');
+      fillSelect('areaWard', 'ward', 'সকল ওয়ার্ড');
+      fillSelect('areaVillage', 'village', 'সকল গ্রাম');
+      fillSelect('areaCenter', 'pollingCenter', 'সকল ভোটকেন্দ্র');
+    }
+
+    document.getElementById('applyAreaFilterBtn').addEventListener('click', async () => {
+      const d = document.getElementById('areaDistrict').value;
+      const u = document.getElementById('areaUpazila').value;
+      const un = document.getElementById('areaUnion').value;
+      const w = document.getElementById('areaWard').value;
+      const v = document.getElementById('areaVillage').value;
+      const c = document.getElementById('areaCenter').value;
+
+      const records = await dbGetAll('records');
+      const filtered = records.filter(r =>
+        (!d || r.district === d) &&
+        (!u || r.upazila === u) &&
+        (!un || r.union === un) &&
+        (!w || r.ward === w) &&
+        (!v || r.village === v) &&
+        (!c || r.pollingCenter === c)
+      );
+      renderSearchResults(filtered, 'areaResultsContainer', 'areaResultBadge');
+    });
+
+    // -------------------- 12. NOTES, REPORTS & CALCULATIONS --------------------
+    document.getElementById('saveNoteBtn').addEventListener('click', async () => {
+      const title = document.getElementById('noteTitleInput').value.trim();
+      const body = document.getElementById('noteBodyInput').value.trim();
+      if (!title && !body) return;
+      await dbPut('notes', { id: 'note_' + Date.now(), title: title || 'শিরোনামহীন নোট', body, date: new Date().toLocaleString('bn-BD') });
+      document.getElementById('noteTitleInput').value = '';
+      document.getElementById('noteBodyInput').value = '';
+      renderNotes();
+      showToast('নোট সংরক্ষিত হয়েছে।');
+    });
+
+    async function renderNotes() {
+      const notes = await dbGetAll('notes');
+      const container = document.getElementById('notesListContainer');
+      if (!notes.length) { container.innerHTML = `<div class="empty-state">কোনো নোট সংরক্ষিত নেই।</div>`; return; }
+      container.innerHTML = notes.reverse().map(n => `
+        <div class="card">
+          <div class="card-header">
+            <strong>${n.title}</strong>
+            <button class="btn btn-danger btn-sm" onclick="dbDelete('notes', '${n.id}').then(renderNotes)">🗑️ মুছুন</button>
+          </div>
+          <p style="white-space: pre-wrap; color: var(--text-secondary); font-size: 0.9rem;">${n.body}</p>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 8px;">🕒 ${n.date}</div>
+        </div>
+      `).join('');
+    }
+
+    function updateDutyCalculator() {
+      const voters = Number(document.getElementById('calcTotalVoters').value) || 0;
+      const booths = Number(document.getElementById('calcBooths').value) || 0;
+      const avg = booths > 0 ? Math.ceil(voters / booths) : 0;
+      document.getElementById('calcResultDisplay').value = `${avg} জন / বুথ`;
+    }
+    document.getElementById('calcTotalVoters').addEventListener('input', updateDutyCalculator);
+    document.getElementById('calcBooths').addEventListener('input', updateDutyCalculator);
+
+    async function renderReports() {
+      const files = await dbGetAll('files');
+      const logs = await dbGetAll('logs');
+      const totalSize = files.reduce((acc, f) => acc + (f.size || 0), 0);
+
+      document.getElementById('repTotalFiles').textContent = files.length;
+      document.getElementById('repSuccessFiles').textContent = files.filter(f => f.status === 'processed').length;
+      document.getElementById('repFailedFiles').textContent = files.filter(f => f.status === 'failed').length;
+      document.getElementById('repTotalSize').textContent = formatBytes(totalSize);
+
+      const logDiv = document.getElementById('reportActivityLog');
+      logDiv.innerHTML = logs.slice(-15).reverse().map(l => `
+        <div style="padding: 8px 0; border-bottom: 1px solid var(--border-color); font-size: 0.84rem; display:flex; justify-content:space-between;">
+          <span>• ${l.text}</span>
+          <span style="color:var(--text-muted);">${new Date(l.timestamp).toLocaleTimeString('bn-BD')}</span>
+        </div>
+      `).join('') || '<div class="empty-state">কোনো লগ নেই।</div>';
+    }
+
+    async function refreshDashboardStats() {
+      const files = await dbGetAll('files');
+      const records = await dbGetAll('records');
+      const logs = await dbGetAll('logs');
+      const totalSize = files.reduce((acc, f) => acc + (f.size || 0), 0);
+
+      document.getElementById('dashTotalFiles').textContent = files.length;
+      document.getElementById('dashSuccessFiles').textContent = files.filter(f => f.status === 'processed').length;
+      document.getElementById('dashFailedCount').textContent = `ব্যর্থ ফাইল: ${files.filter(f => f.status === 'failed').length}`;
+      document.getElementById('dashRecordCount').textContent = `${records.length} রেকর্ড সংরক্ষিত`;
+      document.getElementById('dashStorageSize').textContent = formatBytes(totalSize);
+
+      const recentDiv = document.getElementById('recentActivityList');
+      recentDiv.innerHTML = logs.slice(-5).reverse().map(l => `
+        <div style="padding: 7px 0; border-bottom: 1px solid var(--border-color); font-size: 0.84rem;">
+          ${l.text} <span style="color:var(--text-muted); font-size:0.75rem;">(${new Date(l.timestamp).toLocaleTimeString('bn-BD')})</span>
+        </div>
+      `).join('') || '<div class="empty-state">কোনো সাম্প্রতিক কার্যক্রম নেই।</div>';
+    }
+
+    // -------------------- 13. SETTINGS, CUSTOM BUTTONS & ENCRYPTED BACKUP --------------------
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      appSettings.theme = appSettings.theme === 'dark' ? 'light' : 'dark';
+      saveSettings();
+    });
+
+    document.getElementById('langToggleBtn').addEventListener('click', () => {
+      appSettings.lang = appSettings.lang === 'bn' ? 'en' : 'bn';
+      saveSettings();
+      showToast(appSettings.lang === 'bn' ? 'ভাষা: বাংলা' : 'Language: English');
+    });
+
+    document.getElementById('shareAppBtn').addEventListener('click', async () => {
+      const shareData = {
+        title: appSettings.appName,
+        text: 'Voter List Search Pro - Offline Election Management System',
+        url: 'https://salmanfarshi1630.github.io/'
+      };
+      if (navigator.share) {
+        try { await navigator.share(shareData); } catch (_) {}
+      } else {
+        navigator.clipboard?.writeText(shareData.url);
+        showToast('ওয়েবসাইট লিংক কপি করা হয়েছে: https://salmanfarshi1630.github.io/');
+      }
+    });
+
+    document.getElementById('editNoticeQuickBtn').addEventListener('click', () => switchView('settings'));
+
+    document.getElementById('saveBrandingBtn').addEventListener('click', () => {
+      appSettings.appName = document.getElementById('setAppName').value.trim() || 'Voter List Search Pro';
+      appSettings.lang = document.getElementById('setLang').value;
+      appSettings.fontScale = document.getElementById('setFontSize').value;
+      saveSettings();
+      showToast('ব্র্যান্ডিং ও থিম সেটিংস সংরক্ষিত হয়েছে।');
+    });
+
+    document.getElementById('setLogoInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        appSettings.logoDataUrl = reader.result;
+        saveSettings();
+        showToast('নতুন লোগো সেট করা হয়েছে।');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('saveSecurityBtn').addEventListener('click', () => {
+      appSettings.pin = document.getElementById('setPinInput').value.trim();
+      appSettings.autoLockMinutes = Number(document.getElementById('setAutoLockMinutes').value);
+      saveSettings();
+      showToast('নিরাপত্তা ও PIN সেটিংস আপডেট হয়েছে।');
+    });
+
+    document.getElementById('saveNoticeBtn').addEventListener('click', () => {
+      appSettings.urgentNotice = document.getElementById('setNoticeText').value.trim();
+      saveSettings();
+      showToast('জরুরি নোটিশ আপডেট হয়েছে।');
+    });
+
+    document.getElementById('saveProfileBtn').addEventListener('click', () => {
+      appSettings.profile = {
+        name: document.getElementById('profName').value.trim(),
+        role: document.getElementById('profRole').value.trim(),
+        area: document.getElementById('profArea').value.trim(),
+        phone: document.getElementById('profPhone').value.trim()
+      };
+      saveSettings();
+      showToast('প্রোফাইল সংরক্ষিত হয়েছে।');
+    });
+
+    // Custom Button Creator (Feature #10)
+    document.getElementById('addCustomBtn').addEventListener('click', () => {
+      const label = document.getElementById('customBtnLabel').value.trim();
+      const action = document.getElementById('customBtnAction').value.trim();
+      if (!label || !action) return;
+      appSettings.customButtons.push({ id: Date.now(), label, action });
+      document.getElementById('customBtnLabel').value = '';
+      document.getElementById('customBtnAction').value = '';
+      saveSettings();
+      showToast('নতুন কাস্টম বাটন যুক্ত হয়েছে।');
+    });
+
+    function renderCustomButtons() {
+      const dashArea = document.getElementById('customButtonsArea');
+      const manageList = document.getElementById('customButtonsManageList');
+      const btns = appSettings.customButtons || [];
+
+      dashArea.innerHTML = btns.map(b => `
+        <button class="btn btn-secondary" onclick="executeCustomButton('${b.action}')">✨ ${b.label}</button>
+      `).join('');
+
+      manageList.innerHTML = btns.map(b => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border-color); font-size:0.84rem;">
+          <span>${b.label} (${b.action})</span>
+          <button class="btn btn-danger btn-sm" onclick="removeCustomButton(${b.id})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function executeCustomButton(action) {
+      if (action.startsWith('view:')) {
+        switchView(action.replace('view:', ''));
+      } else {
+        window.open(action, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    function removeCustomButton(id) {
+      appSettings.customButtons = appSettings.customButtons.filter(b => b.id !== id);
+      saveSettings();
+    }
+
+    // XOR + Base64 Lightweight Local Encryption for Backup
+    function encryptText(text, pass) {
+      if (!pass) return text;
+      const encoded = new TextEncoder().encode(text);
+      const key = new TextEncoder().encode(pass);
+      const out = encoded.map((b, i) => b ^ key[i % key.length]);
+      return 'ENC::' + btoa(String.fromCharCode(...out));
+    }
+
+    function decryptText(cipher, pass) {
+      if (!cipher.startsWith('ENC::')) return cipher;
+      if (!pass) throw new Error('এনক্রিপ্টেড ব্যাকআপ খুলতে পাসওয়ার্ড প্রয়োজন।');
+      const raw = atob(cipher.slice(5));
+      const bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
+      const key = new TextEncoder().encode(pass);
+      const out = bytes.map((b, i) => b ^ key[i % key.length]);
+      return new TextDecoder().decode(out);
+    }
+
+    document.getElementById('exportBackupBtn').addEventListener('click', async () => {
+      const payload = {
+        version: '1.0',
+        exportedAt: new Date().toISOString(),
+        settings: appSettings,
+        records: await dbGetAll('records'),
+        notes: await dbGetAll('notes')
+      };
+      const pass = document.getElementById('backupPasswordInput').value;
+      const serialized = encryptText(JSON.stringify(payload), pass);
+      const blob = new Blob([serialized], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `VoterListPro_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('লোকাল ব্যাকআপ ফাইল ডাউনলোড হয়েছে।');
+    });
+
+    document.getElementById('restoreFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const content = await file.text();
+        const pass = document.getElementById('backupPasswordInput').value;
+        const parsed = JSON.parse(decryptText(content, pass));
+        if (parsed.records) {
+          for (const r of parsed.records) await dbPut('records', r);
+        }
+        if (parsed.notes) {
+          for (const n of parsed.notes) await dbPut('notes', n);
+        }
+        showToast('ব্যাকআপ সফলভাবে রিস্টোর করা হয়েছে।');
+        refreshDashboardStats();
+      } catch (err) {
+        showToast('রিস্টোর ব্যর্থ: সঠিক পাসওয়ার্ড বা ফাইল দিন।', 'danger');
+      }
+    });
+
+    document.getElementById('clearAllDataBtn').addEventListener('click', async () => {
+      if (!confirm('সতর্কতা: সকল আপলোড করা ফাইল, রেকর্ড এবং নোট স্থায়ীভাবে মুছে যাবে। নিশ্চিত?')) return;
+      indexedDB.deleteDatabase(DB_NAME);
+      localStorage.removeItem('vlsp_settings');
+      location.reload();
+    });
+
+    // -------------------- 14. SECURITY LOCK & SESSION TIMEOUT --------------------
+    function lockApplication() {
+      const overlay = document.getElementById('securityLockOverlay');
+      const pinBox = document.getElementById('pinEntrySection');
+      pinBox.style.display = appSettings.pin ? 'block' : 'none';
+      document.getElementById('unlockPinInput').value = '';
+      overlay.classList.add('open');
+    }
+
+    document.getElementById('lockNowBtn').addEventListener('click', lockApplication);
+
+    document.getElementById('unlockAppBtn').addEventListener('click', () => {
+      if (!document.getElementById('authDutyConsentCheck').checked) {
+        showToast('প্রবেশ করতে দায়িত্বশীল ব্যবহারের সম্মতি দিন।', 'warning');
+        return;
+      }
+      if (appSettings.pin) {
+        const entered = document.getElementById('unlockPinInput').value.trim();
+        if (entered !== appSettings.pin) {
+          showToast('ভুল PIN দেওয়া হয়েছে!', 'danger');
+          return;
+        }
+      }
+      lastActivityTimestamp = Date.now();
+      document.getElementById('securityLockOverlay').classList.remove('open');
+    });
+
+    ['click', 'keydown', 'touchstart'].forEach(evt => {
+      window.addEventListener(evt, () => { lastActivityTimestamp = Date.now(); });
+    });
+
+    setInterval(() => {
+      const mins = Number(appSettings.autoLockMinutes || 0);
+      if (mins > 0 && (Date.now() - lastActivityTimestamp) > mins * 60 * 1000) {
+        lockApplication();
+      }
+    }, 15000);
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // -------------------- 15. INITIALIZATION & PWA REGISTRATION --------------------
+    window.addEventListener('DOMContentLoaded', async () => {
+      await initDB();
+      applySettingsToUI();
+      await refreshDashboardStats();
+      lockApplication(); // Enforce initial Authorized Duty Verification / PIN Lock
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
